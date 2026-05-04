@@ -6,7 +6,7 @@ const PERSONAS = [
     device: 'Persona · TTE Handheld',
     num: '01 · MOBILE',
     title: 'Travelling Ticket Examiner',
-    blurb: 'Sign in on the loco-issued handheld, scan QR codes coach by coach. Watch the second scan of a duplicated ticket flash red — the "aha" moment. Demo: any TTE ID + any password → Sign in.',
+    blurb: 'Sign in on the loco-issued handheld, scan QR codes coach by coach. Watch the second scan of a duplicated ticket flash red — the "aha" moment. Demo: fill in anything → Sign in.',
     flow: 'Login → Scan → Result → Shift summary',
     featured: true,
   },
@@ -23,7 +23,7 @@ const PERSONAS = [
     device: 'Persona · CRIS Fraud Ops',
     num: '03 · DESKTOP',
     title: 'CRIS Console',
-    blurb: 'Fraud-ops desk at CRIS Delhi. Live verification feed, division heatmap, suspicious patterns auto-detected. Click a pattern to investigate or acknowledge. Demo: any operator ID + any password → Sign in.',
+    blurb: 'Fraud-ops desk at CRIS Delhi. Live verification feed, division heatmap, suspicious patterns auto-detected. Click a pattern to investigate or acknowledge. Demo: fill in anything → Sign in.',
     flow: 'Login → Dashboard → Drawer → Acknowledge',
   },
   {
