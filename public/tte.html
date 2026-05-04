@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>TTE Handheld · Aonami Seal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="seal-common.css?v=2">
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="seal/shared.jsx"></script>
+<script type="text/babel" src="seal/screen1-tte-scan.jsx"></script>
+<script type="text/babel" src="seal/screen7-shift.jsx"></script>
+<script type="text/babel" src="seal/screen8-logins.jsx"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useRef } = React;
+
+const ScanLogCtx = React.createContext(null);
+window.ScanLogCtx = ScanLogCtx;
+function ScanLogProvider({ children }) {
+  const [log, setLog] = useState([
+    { t: '19:38', loc: 'A1 · seat 14', uuid: '...8a13c0', res: 'genuine' },
+    { t: '19:31', loc: 'A1 · seat 12', uuid: '...441ee9', res: 'duplicate' },
+    { t: '19:24', loc: 'A1 · seat 9',  uuid: '...775ad2', res: 'genuine' },
+    { t: '19:21', loc: 'A1 · seat 7',  uuid: '...11abc4', res: 'genuine' },
+    { t: '19:14', loc: 'A1 · seat 4',  uuid: '...8801d3', res: 'tampered' },
+    { t: '19:08', loc: 'A1 · seat 2',  uuid: '...3344aa', res: 'genuine' },
+    { t: '19:02', loc: 'B2 · seat 56', uuid: '...0099bf', res: 'genuine' },
+    { t: '18:56', loc: 'B2 · seat 51', uuid: '...77c104', res: 'genuine' },
+  ]);
+  const nowHM = () => { const d = new Date(); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
+  const push = (entry) => setLog(l => [{ t: entry.t || nowHM(), ...entry }, ...l]);
+  return <ScanLogCtx.Provider value={{ log, push }}>{children}</ScanLogCtx.Provider>;
+}
+
+function TTEFlow() {
+  const [phase, setPhase] = useState('login'); // login | scan | decoding | result | shift
+  const [resultKind, setResultKind] = useState('genuine');
+  const [online, setOnline] = useState(true);
+  const ctx = React.useContext(ScanLogCtx);
+
+  const queue = useRef([
+    { res: 'genuine',   loc: 'A1 · seat 23', uuid: '...44ab21' },
+    { res: 'duplicate', loc: 'A1 · seat 24', uuid: '...4a91ee' },
+    { res: 'genuine',   loc: 'A1 · seat 25', uuid: '...662a31' },
+    { res: 'tampered',  loc: 'A1 · seat 26', uuid: '...991af3' },
+    { res: 'genuine',   loc: 'A1 · seat 27', uuid: '...7c33b0' },
+    { res: 'expired',   loc: 'A1 · seat 28', uuid: '...887a90' },
+    { res: 'invalid',   loc: 'A1 · seat 29', uuid: '...554cd9' },
+  ]);
+  const idx = useRef(0);
+
+  const startScan = () => {
+    if (phase !== 'scan') return;
+    setPhase('decoding');
+    setTimeout(() => {
+      const t = queue.current[idx.current % queue.current.length];
+      idx.current += 1;
+      setResultKind(t.res);
+      ctx.push({ loc: t.loc, uuid: t.uuid, res: t.res });
+      setPhase('result');
+    }, 700);
+  };
+  const back = () => setPhase('scan');
+
+  return (
+    <PhoneFrame>
+      {phase === 'login' && (
+        <Screen8aTTELogin onSignIn={() => setPhase('scan')} />
+      )}
+      {phase === 'scan' && (
+        <Screen1TTEScan state="idle" online={online} onScan={startScan} onShift={() => setPhase('shift')} onToggleOnline={() => setOnline(o => !o)} />
+      )}
+      {phase === 'decoding' && (
+        <Screen1TTEScan state="decoding" online={online} />
+      )}
+      {phase === 'result' && (
+        <Screen1TTEScan state={resultKind} online={online} onContinue={back} />
+      )}
+      {phase === 'shift' && (
+        <Screen7Shift onBack={() => setPhase('scan')} />
+      )}
+    </PhoneFrame>
+  );
+}
+
+function App() {
+  return (
+    <ScanLogProvider>
+      <div className="stage">
+        <div className="stage-bar">
+          <a className="back" href="index.html">← All personas</a>
+          <div>
+            <span className="stage-title">TTE Handheld</span> &nbsp;
+            <span className="stage-sub">Login → Scan → Result → Shift summary</span>
+          </div>
+          <div style={{ width: 120, textAlign: 'right' }} className="stage-sub">12952 · A1+B2</div>
+        </div>
+        <div className="stage-frame">
+          <TTEFlow />
+        </div>
+        <div className="stage-hint">
+          Tap <code>Sign in</code>, then the saffron <code>Scan</code> button. The queue cycles through
+          genuine → duplicate → genuine → tampered → genuine → expired → invalid. Tap <code>Shift summary</code>
+          on the scan screen to see all scans accumulated this run.
+        </div>
+      </div>
+    </ScanLogProvider>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

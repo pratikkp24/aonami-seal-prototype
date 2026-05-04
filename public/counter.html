@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Counter Clerk · Aonami Seal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="seal-common.css?v=2">
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="seal/shared.jsx"></script>
+<script type="text/babel" src="seal/screen6-counter.jsx"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+
+function CounterFlow() {
+  const [phase, setPhase] = useState('ready'); // ready | sealing | done
+  const [step, setStep] = useState(0);
+  const reset = () => { setPhase('ready'); setStep(0); };
+  const confirm = () => {
+    setPhase('sealing');
+    setStep(0);
+    let s = 0;
+    const tick = () => {
+      s += 1;
+      setStep(s);
+      if (s < 4) setTimeout(tick, 280);
+      else setTimeout(() => setPhase('done'), 200);
+    };
+    setTimeout(tick, 200);
+  };
+  return (
+    <DesktopFrame title="PRS-NDLS-12 · Counter Reservation Terminal" w={1280} h={820}>
+      <Screen6Counter phase={phase} step={step} onConfirm={confirm} onNext={reset} />
+    </DesktopFrame>
+  );
+}
+
+function App() {
+  return (
+    <div className="stage">
+      <div className="stage-bar">
+        <a className="back" href="index.html">← All personas</a>
+        <div>
+          <span className="stage-title">PRS Counter Issuance</span> &nbsp;
+          <span className="stage-sub">terminal PRS-NDLS-12</span>
+        </div>
+        <div style={{ width: 120, textAlign: 'right' }} className="stage-sub">Sign · Encode · Print · Verify</div>
+      </div>
+      <div className="stage-frame">
+        <CounterFlow />
+      </div>
+      <div className="stage-hint">
+        Click <code>Confirm</code> to fire the seal pipeline (sign &rarr; QR encode &rarr; print &rarr; verify).
+        Each stage takes ~280 ms, end-to-end under 1.3 s. Click <code>Next booking</code> to repeat.
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

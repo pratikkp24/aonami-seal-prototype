@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ticket Spec Sheet · Aonami Seal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="seal-common.css?v=2">
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="seal/shared.jsx"></script>
+<script type="text/babel" src="seal/screen3-ticket.jsx"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+function App() {
+  return (
+    <div className="stage">
+      <div className="stage-bar">
+        <a className="back" href="index.html">← All personas</a>
+        <div>
+          <span className="stage-title">Physical Ticket Spec Sheet</span> &nbsp;
+          <span className="stage-sub">sales asset</span>
+        </div>
+        <div style={{ width: 120, textAlign: 'right' }} className="stage-sub">A6 paper · 105×148 mm</div>
+      </div>
+      <div className="stage-frame">
+        <DesktopFrame title="Aonami Seal · Ticket Spec Sheet" w={1440} h={900}>
+          <Screen3Ticket />
+        </DesktopFrame>
+      </div>
+      <div className="stage-hint">
+        Hover any spec card on the right (Void pantograph, Microtext, UV ink, Guilloche, Signed QR)
+        to highlight the corresponding feature on the printed ticket.
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
